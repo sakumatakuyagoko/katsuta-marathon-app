@@ -42,6 +42,16 @@ export const PAST_RACES = [
   },
 ];
 
+// 代走：エントリー名義 → 実際に走った人（年ごと）
+export const SUBSTITUTES = {
+  '2019': { '小川 啓之': '浅原 亮' },
+};
+export const subOf = (name, year) => SUBSTITUTES[year]?.[name] || null;
+export const displayName = (name, year) => {
+  const sub = SUBSTITUTES[year]?.[name];
+  return sub ? `${name}（代走 ${sub}）` : name;
+};
+
 // アプリのデータ（今年の参加者＋過去の参加者）から、その年の「わがチーム」10km成績を集計
 const isFullRunner = u => {
   const nums = Object.values(u.history || {}).filter(v => v !== '' && v != null).map(Number).filter(n => !isNaN(n));

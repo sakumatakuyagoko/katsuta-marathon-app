@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { PAST_RACES, teamOfYear } from './pastRaces';
+import { PAST_RACES, teamOfYear, displayName, subOf } from './pastRaces';
 import { weatherOf, dirOf } from './weatherUtil';
 
 const WEEK = ['日', '月', '火', '水', '木', '金', '土'];
@@ -78,7 +78,7 @@ export default function PastRaces({ users = [], onBack, onSelect }) {
                       平均 <span className={`font-mono text-xl ${s.avg === fastestAvg ? 'text-yellow-300' : ''}`}>{s.avg}</span>分
                     </p>
                     <p className="text-sm text-gray-200 mt-1 leading-snug">
-                      🏅 最速 <span className="font-mono font-black text-white text-lg">{s.best}</span>分 <span className="font-bold">{s.bestNames.join('・')}</span>
+                      🏅 最速 <span className="font-mono font-black text-white text-lg">{s.best}</span>分 <span className="font-bold">{s.bestNames.map(n => displayName(n, r.year)).join('・')}</span>
                     </p>
                   </button>
                 </div>
@@ -112,7 +112,7 @@ export default function PastRaces({ users = [], onBack, onSelect }) {
                           <button onClick={() => onSelect?.(f.user)} className="w-full flex items-center gap-3 px-3 py-2.5 text-left hover:bg-white/5">
                             <span className={`w-7 text-right font-mono font-black ${rank <= 3 ? 'text-yellow-300' : 'text-gray-500'}`}>{rank}</span>
                             <span className={`w-1 self-stretch rounded ${f.user.category === 'k' ? 'bg-[#0090DA]' : 'bg-[#00D060]'}`}></span>
-                            <span className="flex-1 font-black text-lg leading-tight">{f.user.name}</span>
+                            <span className="flex-1 font-black text-lg leading-tight">{f.user.name}{subOf(f.user.name, r.year) && <span className="inline-block text-sm font-bold text-gray-300 whitespace-nowrap">（代走 {subOf(f.user.name, r.year)}）</span>}</span>
                             <span className="font-mono font-black text-lg">{f.time}<span className="text-xs text-gray-400 ml-0.5">分</span></span>
                           </button>
                         </li>
@@ -123,7 +123,7 @@ export default function PastRaces({ users = [], onBack, onSelect }) {
                         <button onClick={() => onSelect?.(f.user)} className="w-full flex items-center gap-3 px-3 py-2.5 text-left hover:bg-white/5">
                           <span className="w-7 text-right font-mono text-gray-500">-</span>
                           <span className={`w-1 self-stretch rounded ${f.user.category === 'k' ? 'bg-[#0090DA]' : 'bg-[#00D060]'}`}></span>
-                          <span className="flex-1 font-black text-lg leading-tight text-gray-300">{f.user.name}</span>
+                          <span className="flex-1 font-black text-lg leading-tight text-gray-300">{f.user.name}{subOf(f.user.name, r.year) && <span className="inline-block text-sm font-bold text-gray-300 whitespace-nowrap">（代走 {subOf(f.user.name, r.year)}）</span>}</span>
                           <span className="font-mono text-sm text-gray-400">DNF</span>
                         </button>
                       </li>
