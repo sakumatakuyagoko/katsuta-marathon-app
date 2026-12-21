@@ -44,11 +44,11 @@ export const PAST_RACES = [
 
 // 代走：エントリー名義 → 実際に走った人（年ごと）
 export const SUBSTITUTES = {
-  '2019': { '小川 啓之': '浅原 亮' },
 };
 export const subOf = (name, year) => SUBSTITUTES[year]?.[name] || null;
 // 代走：実際に走った人 → エントリー名義（記録を走った本人に付けている場合）
 export const RAN_FOR = {
+  '2019': { '浅原 亮': '小川 啓之' },
   '2026': { '浦 和義': '谷川 徳彦' },
 };
 export const ranForOf = (name, year) => RAN_FOR[year]?.[name] || null;
