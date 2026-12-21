@@ -23,7 +23,7 @@ export const PAST_RACES = [
     source: 'https://result.one.runnet.jp/races/337853/race-top',
   },
   {
-    year: '2023', team: { count: 16, avg: 68.1, best: 57, bestNames: ['辻'], retired: 1 }, edition: 70, date: '2023-01-29',
+    year: '2023', team: { count: 16, avg: 68.1, best: 57, bestNames: ['辻 秀人'], retired: 1 }, edition: 70, date: '2023-01-29',
     weather: { code: 0, temp: 4.2, min: -2.2, max: 7.4, windDir: 215, wind: 1.9, windMax: 5.4, rain: 0 },
     men10k: { finishers: 2356 }, total10k: null,
     source: 'https://result.one.runnet.jp/races/307694/race-top',
