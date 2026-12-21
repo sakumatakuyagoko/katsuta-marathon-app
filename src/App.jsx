@@ -774,11 +774,11 @@ function App() {
         </button>
       </div>
 
-      <button onClick={() => { setView('PAST'); window.scrollTo(0, 0); }} className="group relative overflow-hidden w-full max-w-lg mb-8 p-6 rounded-2xl border-2 border-[#34B6F3]/50 bg-gradient-to-br from-[#0B1E38] to-[#12305a] shadow-xl hover:-translate-y-1 transition-all duration-300 text-left">
+      <button onClick={() => { setView('PAST'); window.scrollTo(0, 0); }} className="group relative overflow-hidden w-full max-w-lg mb-8 p-6 pr-16 rounded-2xl border-2 border-[#34B6F3]/50 bg-gradient-to-br from-[#0B1E38] to-[#12305a] shadow-xl hover:-translate-y-1 transition-all duration-300 text-left">
         <p className="text-[#34B6F3] text-xs font-black uppercase tracking-widest mb-1">RACE ARCHIVE</p>
-        <p className="text-white text-xl md:text-2xl font-black italic leading-tight">過去の大会を<br />ふりかえる</p>
+        <p className="text-white text-xl sm:text-2xl font-black italic leading-tight whitespace-nowrap">過去の大会をふりかえる</p>
         <p className="text-gray-400 text-xs font-bold mt-2">天気・出走者数・わがチームのランキング</p>
-        <span className="absolute bottom-4 right-5 text-5xl">📜</span>
+        <span className="absolute top-1/2 -translate-y-1/2 right-4 text-4xl">📜</span>
       </button>
 
       {detailModal}
