@@ -845,7 +845,7 @@ function App() {
                   <li><span className="text-white font-bold">初回入力時に4桁の暗証番号を設定</span>します。後から変更する場合に必要になるので忘れないでください。</li>
                   <li>目標入力期限（<span className="text-yellow-400 font-bold">{formatDeadline(deadline)}</span>）までは何度でも変更可能です。</li>
                   <li>期限を過ぎると<span className="text-white font-bold">結果入力モード</span>に切り替わります。</li>
-                  <li><span className="text-yellow-400 font-bold">走り終わったら</span>、自分の名前を選択し、結果タイム（分）を入力してください。</li>
+                  <li><span className="text-yellow-400 font-bold">走り終わったら</span>、自分の名前を選択し、結果「<span className="text-white font-black">ネットタイム（分）</span>」を入力してください。<br />秒は切り捨ててください。<span className="text-gray-300">例：65分35秒 → 65分</span></li>
                   <li>フルマラソンの方はフルの目標・結果（分）を入力してください。</li>
                 </ul>
               </section>
@@ -862,7 +862,7 @@ function App() {
                   <li><span className="text-white font-bold">上限は 5,000円</span> です。</li>
                   <li><span className="text-white font-bold">リタイア</span> の場合は一律 5,000円 となります。</li>
                   <li>サイコロは出走慰労会で振ります。お楽しみに！</li>
-                  <li>慰労会でチャリティを締め切った後に入力した結果は、<span className="text-white font-bold">記録としてのみ保存</span>され、寄付の対象にはなりません。</li>
+                  <li>慰労会でチャリティを締め切った後に入力した結果（フルマラソンで慰労会に間に合わなかった方など）は、<span className="text-white font-bold">記録としてのみ保存</span>され、寄付の対象にはなりません。</li>
                 </ul>
               </section>
             </div>
