@@ -2,7 +2,7 @@
 // 天候: Open-Meteo 過去気象アーカイブ（気象再解析データ）による ひたちなか市 石川運動ひろば付近 11時の推計値
 //       https://open-meteo.com/en/docs/historical-weather-api  ※気象台の公式観測値ではない
 // 10km男子完走者数: RUNNET 大会記録（高校の部〜70歳以上の合計）。出典は各 source
-// team: わがチームの10km成績。2019〜2025年は大橋さん作成「勝田マラソンタイム履歴」、2026年は昨年アプリの結果入力から集計
+// team: わがチームの10km完走者の成績。2019・2020年は第73回出走表の出走履歴、2023〜2025年は慰労会ボードの写真、2026年は昨年アプリの結果入力から集計
 export const PAST_RACES = [
   {
     year: '2026', team: { count: 32, avg: 66.2, best: 52, bestNames: ['村上 遼'] }, edition: 73, date: '2026-01-25',
@@ -11,19 +11,19 @@ export const PAST_RACES = [
     source: 'https://result.one.runnet.jp/races/379515/race-top',
   },
   {
-    year: '2025', team: { count: 25, avg: 66.9, best: 52, bestNames: ['村上 遼'] }, edition: 72, date: '2025-01-26',
+    year: '2025', team: { count: 26, avg: 66.1, best: 45, bestNames: ['山口 真輝'] }, edition: 72, date: '2025-01-26',
     weather: { code: 0, temp: 8.5, min: 0.6, max: 9.2, windDir: 332, wind: 6.5, windMax: 6.8, rain: 0 },
     men10k: { finishers: 2667 }, total10k: null,
     source: 'https://result.one.runnet.jp/races/363733/race-top',
   },
   {
-    year: '2024', team: { count: 16, avg: 72.5, best: 59, bestNames: ['大橋 嵩', '音頭 和弥'] }, edition: 71, date: '2024-01-28',
+    year: '2024', team: { count: 19, avg: 71.7, best: 45, bestNames: ['山口 真輝'], retired: 1 }, edition: 71, date: '2024-01-28',
     weather: { code: 0, temp: 8.7, min: -1.3, max: 10.2, windDir: 346, wind: 2.1, windMax: 4.9, rain: 0 },
     men10k: { finishers: 2617 }, total10k: null,
     source: 'https://result.one.runnet.jp/races/337853/race-top',
   },
   {
-    year: '2023', team: { count: 15, avg: 68.9, best: 58, bestNames: ['大橋 嵩'] }, edition: 70, date: '2023-01-29',
+    year: '2023', team: { count: 16, avg: 68.1, best: 57, bestNames: ['辻'], retired: 1 }, edition: 70, date: '2023-01-29',
     weather: { code: 0, temp: 4.2, min: -2.2, max: 7.4, windDir: 215, wind: 1.9, windMax: 5.4, rain: 0 },
     men10k: { finishers: 2356 }, total10k: null,
     source: 'https://result.one.runnet.jp/races/307694/race-top',
