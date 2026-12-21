@@ -1,10 +1,9 @@
 import { ROSTER_2027 } from './roster2027';
 
 // 本番の GAS ウェブアプリ URL（スプレッドシート「FY26勝田マラソン アプリ用（2027.1.31）」の Apps Script）
-// TODO: 2027年用シートでデプロイしたURLに差し替える（現在は2026年用のまま）
 export const GAS_API_URL =
   import.meta.env.VITE_GAS_API_URL ||
-  'https://script.google.com/macros/s/AKfycbxLZN2R3fG5AeckUyOWQZtg3quAbADAFb3YnlrcvMINqTs0HLZjxMNMmloIrr4SHhVzSA/exec';
+  'https://script.google.com/macros/s/AKfycbzGSO2OMKZJLqbTSDmKZC9uo-YtBmdojYJ6exExXweTF3o1E_2Of2Hw2Pl0zI2U5Qgc/exec';
 
 // URL に ?mock を付けると、スプレッドシートを使わずブラウザ内だけで動く（動作確認用）
 const USE_MOCK = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('mock');
