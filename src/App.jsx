@@ -71,6 +71,8 @@ function App() {
   }, []);
 
   const runners = useMemo(() => users.filter(isRunner), [users]);
+  // 今回出場しない人（欠場・過去の参加者）。シートの id 順＝コマツ→協力企業・五十音順
+  const absentees = useMemo(() => users.filter(u => !isRunner(u)).sort((a, b) => Number(a.id) - Number(b.id)), [users]);
   const komatsuUsers = runners.filter(u => u.category === 'k');
   const partnerUsers = runners.filter(u => u.category === 'm');
 
@@ -218,6 +220,7 @@ function App() {
 
   // --- SORT ---
   const [sortConfig, setSortConfig] = useState({ key: 'id', direction: 'asc' });
+  const [showAbsent, setShowAbsent] = useState(false);
 
   const handleSort = (key) => {
     if (sortConfig.key === key && sortConfig.direction === 'desc') {
@@ -350,6 +353,12 @@ function App() {
             />
           </div>
 
+          {!isRunner(selectedParticipant) ? (
+            <div className="text-center space-y-4">
+              <p className="text-gray-400 font-bold">今回（{YEAR}年）は出場しません</p>
+              <button onClick={handleCloseDetail} className="text-blue-400 hover:text-white text-sm font-bold underline decoration-blue-500/30">← 一覧に戻る</button>
+            </div>
+          ) : (
           <div className="space-y-6">
             <div className={`relative ${isTargetExpired ? 'opacity-30 grayscale pointer-events-none' : ''}`}>
               <label className="block text-sm font-bold text-gray-300 mb-2 flex justify-between items-end">
@@ -458,6 +467,7 @@ function App() {
               </button>
             </div>
           </div>
+          )}
         </div>
       </div>
     </div>
@@ -515,6 +525,12 @@ function App() {
                 {isResult ? <>RACE <span className="text-yellow-400">RESULTS</span></> : <>みんなの<span className="text-[#0090DA]">意気込み</span></>}
               </h2>
               <p className="text-sm text-gray-400 font-bold">PARTICIPANT LIST // {YEAR} — {runners.length} RUNNERS / 目標入力 {enteredCount}名</p>
+              {!isResult && absentees.length > 0 && (
+                <label className="mt-2 inline-flex items-center gap-2 text-sm font-bold text-gray-200 cursor-pointer select-none">
+                  <input type="checkbox" checked={showAbsent} onChange={e => setShowAbsent(e.target.checked)} className="w-4 h-4 accent-[#0090DA]" />
+                  今回出場しない人も表示（{absentees.length}名）
+                </label>
+              )}
               {isTargetExpired && diceSet && (
                 <div className="mt-2 flex gap-4 text-xs font-mono bg-white/5 p-2 rounded inline-flex">
                   <span className="text-red-400">DICE1: -{dMinus}</span>
@@ -589,6 +605,20 @@ function App() {
                     </tr>
                   );
                 })}
+                {!isResult && showAbsent && absentees.length > 0 && (
+                  <tr><td colSpan={4} className="px-3 pt-6 pb-2 text-xs font-bold text-gray-400 tracking-widest bg-[#08182E]">今回出場しない人（過去の参加者）</td></tr>
+                )}
+                {!isResult && showAbsent && absentees.map(u => (
+                  <tr key={u.id} className="hover:bg-white/5 transition-colors cursor-pointer opacity-70" onClick={() => openDetail(u)}>
+                    <td className={`pl-2 pr-1 py-3 font-mono font-bold border-l-4 text-gray-500 ${u.category === 'k' ? 'border-[#0090DA]/50' : 'border-[#00D060]/50'}`}>—</td>
+                    <td className="px-2 py-3">
+                      <div className="font-black text-gray-200 text-lg leading-tight whitespace-nowrap">{u.name}</div>
+                      <div className="text-xs text-gray-500 truncate max-w-[8.5rem] mt-0.5">{u.entry === '欠場' ? '欠場' : '不参加'}{u.team ? ` ・ ${u.team}` : ''}</div>
+                    </td>
+                    <td className="px-2 py-3 text-center font-mono text-gray-500">{u.average ? u.average.toFixed(1) : '-'}</td>
+                    <td className="px-1 py-3 text-center text-gray-600">-</td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>
