@@ -47,9 +47,16 @@ export const SUBSTITUTES = {
   '2019': { '小川 啓之': '浅原 亮' },
 };
 export const subOf = (name, year) => SUBSTITUTES[year]?.[name] || null;
+// 代走：実際に走った人 → エントリー名義（記録を走った本人に付けている場合）
+export const RAN_FOR = {
+  '2026': { '浦 和義': '谷川 徳彦' },
+};
+export const ranForOf = (name, year) => RAN_FOR[year]?.[name] || null;
 export const displayName = (name, year) => {
   const sub = SUBSTITUTES[year]?.[name];
-  return sub ? `${name}（代走 ${sub}）` : name;
+  if (sub) return `${name}（代走 ${sub}）`;
+  const forName = RAN_FOR[year]?.[name];
+  return forName ? `${name}（${forName}の代走）` : name;
 };
 
 // アプリのデータ（今年の参加者＋過去の参加者）から、その年の「わがチーム」10km成績を集計
