@@ -85,7 +85,11 @@ function App() {
   const openAdmin = () => {
     setDiceMinus(globalConfig.dice_minus ?? '');
     setDicePlus(globalConfig.dice_plus ?? '');
-    setAdminTargetDeadline(globalConfig.target_deadline || DEFAULT_DEADLINE);
+    // シートが日付型に変えて ISO(UTC) で返すことがあるので、入力欄用に日本時間 "YYYY-MM-DDTHH:mm" へ揃える
+    const jst = new Intl.DateTimeFormat('sv-SE', {
+      timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit',
+    }).format(parseDeadline(globalConfig.target_deadline || DEFAULT_DEADLINE));
+    setAdminTargetDeadline(jst.replace(' ', 'T'));
     setAdminReadOnly(IS_READ_ONLY);
     setAdminPin('');
     setShowAdminModal(true);
