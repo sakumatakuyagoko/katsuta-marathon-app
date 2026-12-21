@@ -67,7 +67,7 @@ export default function PastRaces({ onBack }) {
                     {r.source && <a href={r.source} target="_blank" rel="noopener noreferrer" className="text-[10px] text-[#34B6F3] underline">RUNNET記録</a>}
                   </div>
                   <div className="bg-black/20 rounded-lg p-2">
-                    <p className="text-gray-400 mb-1">わがチーム（10km）</p>
+                    <p className="text-gray-400 mb-1">わがチーム（10km・記録あり）</p>
                     {s ? (
                       <p className="font-bold leading-relaxed">
                         {s.count}名 ・ 平均 <span className={`font-mono text-sm ${s.avg === fastestAvg ? 'text-yellow-300' : ''}`}>{s.avg}</span>分
@@ -88,7 +88,7 @@ export default function PastRaces({ onBack }) {
         <p className="text-[10px] text-gray-500 mt-4 leading-relaxed">
           ※天候は気象再解析データ（Open-Meteo）による会場付近・11時頃の推計値で、気象台の公式観測値ではありません。<br />
           ※10km男子は完走者数（RUNNET大会記録、高校の部を含む）。
-          <br />※わがチームの成績は、勝田マラソンタイム履歴（2019〜2025年）と昨年アプリの結果入力（2026年）から集計しています。
+          <br />※わがチームの成績は、昨年の出走表（第73回 勝田ランナーズ杯、39名）の出走履歴と昨年アプリの結果入力から集計しています。2025年以前にだけ参加した方の記録は含まれていないため、実際の人数・最速タイムとは異なる場合があります。
         </p>
       </div>
     </div>
