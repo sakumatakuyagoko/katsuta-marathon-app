@@ -834,13 +834,13 @@ function App() {
 
       {showRulesModal && (
         <div className="fixed inset-0 bg-black/90 backdrop-blur-md flex items-center justify-center p-4 z-[90] animate-in fade-in duration-200">
-          <div className="bg-[#0B1E38] w-full max-w-lg rounded-3xl p-8 border border-white/10 shadow-2xl relative max-h-[90vh] overflow-y-auto">
-            <button onClick={() => setShowRulesModal(false)} className="absolute top-4 right-4 text-gray-400 hover:text-white">✕</button>
-            <h2 className="text-2xl font-black text-white italic mb-6 border-b border-white/10 pb-4">使い方・チャリティールール</h2>
-            <div className="space-y-6 text-sm text-gray-300">
+          <div className="bg-[#0B1E38] w-full max-w-lg rounded-3xl p-5 md:p-8 border border-white/10 shadow-2xl relative max-h-[92vh] overflow-y-auto">
+            <button onClick={() => setShowRulesModal(false)} className="absolute top-3 right-3 w-10 h-10 text-2xl text-gray-400 hover:text-white">✕</button>
+            <h2 className="text-xl md:text-2xl font-black text-white italic mb-5 border-b border-white/10 pb-4 pr-8">使い方・チャリティールール</h2>
+            <div className="space-y-8 text-base leading-relaxed text-gray-100">
               <section>
-                <h3 className="text-[#0090DA] font-bold text-lg mb-2">🏁 使い方</h3>
-                <ul className="list-disc pl-5 space-y-2">
+                <h3 className="text-[#0090DA] font-black text-xl mb-3">🏁 使い方</h3>
+                <ul className="list-disc pl-5 space-y-3">
                   <li>自分の名前を選択して、目標タイム（分）を入力してください。</li>
                   <li><span className="text-white font-bold">初回入力時に4桁の暗証番号を設定</span>します。後から変更する場合に必要になるので忘れないでください。</li>
                   <li>目標入力期限（<span className="text-yellow-400 font-bold">{formatDeadline(deadline)}</span>）までは何度でも変更可能です。</li>
@@ -850,22 +850,23 @@ function App() {
                 </ul>
               </section>
               <section>
-                <h3 className="text-[#00D060] font-bold text-lg mb-2">💰 チャリティー額の決定ルール</h3>
-                <p className="mb-2">目標タイムと実際のタイム（サイコロ補正後）の差分に応じてチャリティー（寄付）をしていただきます。</p>
-                <div className="bg-black/30 p-4 rounded-xl font-mono text-xs md:text-sm border border-white/5">
+                <h3 className="text-[#00D060] font-black text-xl mb-3">💰 チャリティー額の決定ルール</h3>
+                <p className="mb-3">目標タイムと実際のタイム（サイコロ補正後）の差分に応じてチャリティー（寄付）をしていただきます。</p>
+                <div className="bg-black/30 p-4 rounded-xl font-mono text-sm md:text-base border border-white/5">
                   <p className="font-bold text-center text-white mb-2">[ 計算式 ]</p>
                   <p className="text-center">| ( 結果 - <span className="text-red-400">Dice1</span> + <span className="text-green-400">Dice2</span> ) - 目標 | × 500円</p>
                 </div>
-                <ul className="list-disc pl-5 space-y-2 mt-4">
+                <ul className="list-disc pl-5 space-y-3 mt-4">
                   <li>調整後タイムと目標タイムの差 <span className="text-white font-bold">1分につき500円</span>。</li>
                   <li>速くても遅くても、差分がそのままチャリティー額になります。</li>
                   <li><span className="text-white font-bold">上限は 5,000円</span> です。</li>
                   <li><span className="text-white font-bold">リタイア</span> の場合は一律 5,000円 となります。</li>
                   <li>サイコロは出走慰労会で振ります。お楽しみに！</li>
+                  <li>慰労会でチャリティを締め切った後に入力した結果は、<span className="text-white font-bold">記録としてのみ保存</span>され、寄付の対象にはなりません。</li>
                 </ul>
               </section>
             </div>
-            <button onClick={() => setShowRulesModal(false)} className="w-full mt-8 py-3 bg-white/10 hover:bg-white/20 rounded-xl font-bold text-white transition-colors">CLOSE</button>
+            <button onClick={() => setShowRulesModal(false)} className="w-full mt-8 py-4 text-lg bg-white/10 hover:bg-white/20 rounded-xl font-bold text-white transition-colors">CLOSE</button>
           </div>
         </div>
       )}
