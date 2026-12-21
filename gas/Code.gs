@@ -22,6 +22,8 @@ const MASTER_PIN = '5555';     // 本人が暗証番号を忘れたとき用（�
 const DATA_SHEET = 'data' + YEAR;
 const CONFIG_SHEET = 'config' + YEAR;
 const CONFIG_KEYS = ['dice_minus', 'dice_plus', 'target_deadline', 'read_only'];
+// 画面に送る列（これ以外の列＝年齢・よみ・メモ書きなどはシートに置いても外に出ない）
+const PUBLIC_KEYS = ['id', 'name', 'category', 'team', 'entry', 'memo', 'target', 'result'];
 
 function doGet() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -34,7 +36,7 @@ function doGet() {
       if (!h) return;
       if (yearCols.includes(h)) u.history[h] = row[i];
       else if (h === 'pin') u.has_pin = String(row[i]).trim() !== '';
-      else u[h] = row[i];
+      else if (PUBLIC_KEYS.includes(h)) u[h] = row[i];
     });
     return u;
   }).filter(u => u.id !== '' && u.name !== '');
