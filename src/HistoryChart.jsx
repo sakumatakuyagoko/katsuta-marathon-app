@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 
-// 過去タイムの推移グラフ（上ほど速い）。目標を入れると今年の位置に点線で表示。
+// 過去タイムの推移グラフ（下ほど速い）。目標を入れると今年の位置に点線で表示。
 // years: 過去の年 ['2019', ...]、history: { '2019': 67, ... }、full: フル出走か
 export default function HistoryChart({ years, history, full, average, target, year, color }) {
   const [active, setActive] = useState(null);
@@ -22,7 +22,7 @@ export default function HistoryChart({ years, history, full, average, target, ye
   let hi = Math.ceil((Math.max(...vals) + 1) / step) * step;
   if (hi - lo < step * 2) hi = lo + step * 2;
   const x = i => L + (i * (W - L - R)) / (slots.length - 1);
-  const y = v => T + ((v - lo) * (H - T - B)) / (hi - lo); // 小さい（速い）ほど上
+  const y = v => T + ((hi - v) * (H - T - B)) / (hi - lo); // 小さい（速い）ほど下
   const ticks = [];
   for (let v = lo; v <= hi; v += step) ticks.push(v);
   const fmt = v => (full ? `${Math.floor(v / 60)}:${String(Math.round(v % 60)).padStart(2, '0')}` : v);
@@ -78,7 +78,7 @@ export default function HistoryChart({ years, history, full, average, target, ye
         <span className="flex items-center gap-1"><span className="inline-block w-4 h-0.5" style={{ background: color }}></span>記録</span>
         {average && <span className="flex items-center gap-1"><span className="inline-block w-4 border-t border-dashed border-gray-400"></span>平均</span>}
         {tgt && <span className="flex items-center gap-1"><span className="inline-block w-2 h-2 rotate-45 bg-yellow-400"></span>{year}目標</span>}
-        <span>↑速い</span>
+        <span>↓速い</span>
       </div>
     </div>
   );
