@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { fetchAll, post, parseDeadline, DEFAULT_DEADLINE, IS_MOCK } from './api';
 import { HISTORY_YEARS } from './roster2027';
 import HistoryChart from './HistoryChart';
+import Weather from './Weather';
 
 const YEAR = 2027;
 const EDITION = 74; // 第74回 勝田全国マラソン
@@ -610,6 +611,8 @@ function App() {
             <span>KOMATSU</span><span>PRESENCE</span><span>BOOST</span><span>CLUB</span>
           </div>
         </div>
+
+        {!IS_READ_ONLY && <Weather raceDate="2027-01-31" />}
 
         {IS_READ_ONLY ? (
           <div className="mx-4 mt-6 bg-[#0B1E38]/80 backdrop-blur border border-blue-500/30 p-4 rounded-xl text-center shadow-[0_0_20px_rgba(0,144,218,0.2)]">
