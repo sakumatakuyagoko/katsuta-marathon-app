@@ -10,6 +10,8 @@ const fmtDate = d => {
 
 export default function PastRaces({ users = [], onBack, onSelect }) {
   const [openYear, setOpenYear] = useState(null);
+  const [filter, setFilter] = useState('all'); // 'all' | 'k' | 'm'
+  const pass = u => filter === 'all' || u.category === filter;
   const teams = Object.fromEntries(PAST_RACES.map(r => [r.year, (users.length && teamOfYear(users, r.year)) || r.team]));
   const coldest = Math.min(...PAST_RACES.map(r => r.weather.temp));
   const windiest = Math.max(...PAST_RACES.map(r => r.weather.wind));
@@ -81,10 +83,30 @@ export default function PastRaces({ users = [], onBack, onSelect }) {
                   </button>
                 </div>
 
-                {open && (
-                  <ol className="mt-3 bg-black/30 rounded-xl divide-y divide-white/5">
-                    {s.finishers.map((f) => {
-                      const rank = s.finishers.findIndex(g => g.time === f.time) + 1;
+                {open && (() => {
+                  const list = s.finishers.filter(f => pass(f.user));
+                  const dnf = s.retiredList.filter(f => pass(f.user));
+                  const avg = list.length ? Math.round((list.reduce((a, f) => a + f.time, 0) / list.length) * 10) / 10 : null;
+                  return (
+                  <div className="mt-3 bg-black/30 rounded-xl overflow-hidden">
+                    <div className="flex items-center gap-1 p-2 bg-black/30">
+                      {[['all', 'すべて'], ['k', 'コマツ'], ['m', '協力企業']].map(([key, label]) => (
+                        <button
+                          key={key}
+                          onClick={() => setFilter(key)}
+                          className={`flex-1 py-1.5 rounded-lg text-sm font-bold border ${filter === key
+                            ? (key === 'k' ? 'bg-[#0090DA] border-[#0090DA] text-white' : key === 'm' ? 'bg-[#00D060] border-[#00D060] text-[#002010]' : 'bg-white text-[#001026] border-white')
+                            : 'border-white/20 text-gray-300'}`}
+                        >{label}</button>
+                      ))}
+                    </div>
+                    {filter !== 'all' && (
+                      <p className="px-3 py-1.5 text-xs text-gray-400">完走 {list.length}名{dnf.length ? `（ﾘﾀｲｱ${dnf.length}）` : ''}{avg != null && ` ・ 平均 ${avg}分`}</p>
+                    )}
+                  <ol className="divide-y divide-white/5">
+                    {list.length === 0 && dnf.length === 0 && <li className="px-3 py-3 text-sm text-gray-500 text-center">該当者なし</li>}
+                    {list.map((f) => {
+                      const rank = list.findIndex(g => g.time === f.time) + 1;
                       return (
                         <li key={f.user.id}>
                           <button onClick={() => onSelect?.(f.user)} className="w-full flex items-center gap-3 px-3 py-2.5 text-left hover:bg-white/5">
@@ -96,7 +118,7 @@ export default function PastRaces({ users = [], onBack, onSelect }) {
                         </li>
                       );
                     })}
-                    {s.retiredList.map(f => (
+                    {dnf.map(f => (
                       <li key={f.user.id}>
                         <button onClick={() => onSelect?.(f.user)} className="w-full flex items-center gap-3 px-3 py-2.5 text-left hover:bg-white/5">
                           <span className="w-7 text-right font-mono text-gray-500">-</span>
@@ -107,7 +129,9 @@ export default function PastRaces({ users = [], onBack, onSelect }) {
                       </li>
                     ))}
                   </ol>
-                )}
+                  </div>
+                  );
+                })()}
               </div>
             );
           })}
