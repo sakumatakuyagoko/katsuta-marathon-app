@@ -64,6 +64,7 @@ export default function PastRaces({ onBack }) {
                         出走 <span className="font-mono text-sm">{r.total10k.starters.toLocaleString()}</span>名
                       </p>
                     ) : <p className="text-gray-500">—</p>}
+                    {r.source && <a href={r.source} target="_blank" rel="noopener noreferrer" className="text-[10px] text-[#34B6F3] underline">RUNNET記録</a>}
                   </div>
                   <div className="bg-black/20 rounded-lg p-2">
                     <p className="text-gray-400 mb-1">わがチーム（10km）</p>
@@ -86,7 +87,8 @@ export default function PastRaces({ onBack }) {
 
         <p className="text-[10px] text-gray-500 mt-4 leading-relaxed">
           ※天候は気象再解析データ（Open-Meteo）による会場付近・11時頃の推計値で、気象台の公式観測値ではありません。<br />
-          ※わがチームの成績は、勝田マラソンタイム履歴（2019〜2025年）と昨年アプリの結果入力（2026年）から集計しています。
+          ※10km男子は完走者数（RUNNET大会記録、高校の部を含む）。
+          <br />※わがチームの成績は、勝田マラソンタイム履歴（2019〜2025年）と昨年アプリの結果入力（2026年）から集計しています。
         </p>
       </div>
     </div>
