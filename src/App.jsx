@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { fetchAll, post, parseDeadline, DEFAULT_DEADLINE, IS_MOCK } from './api';
 import { HISTORY_YEARS } from './roster2027';
+import HistoryChart from './HistoryChart';
 
 const YEAR = 2027;
 const EDITION = 74; // 第74回 勝田全国マラソン
@@ -329,6 +330,15 @@ function App() {
                 AVG LAP: <span className="font-black text-xl text-white font-mono">{selectedParticipant.average}</span> MIN
               </div>
             )}
+            <HistoryChart
+              years={HISTORY_YEARS}
+              history={selectedParticipant.history}
+              full={isFull(selectedParticipant)}
+              average={selectedParticipant.average}
+              target={targetTime}
+              year={YEAR}
+              color={selectedParticipant.category === 'k' ? '#0090DA' : '#00D060'}
+            />
           </div>
 
           <div className="space-y-6">
