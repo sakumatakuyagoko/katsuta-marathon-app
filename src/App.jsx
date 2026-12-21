@@ -8,6 +8,8 @@ const CHARITY_PER_MIN = 500;
 const CHARITY_CAP = 5000;
 const RETIRE = 'リタイア';
 
+const isTrue = v => v === true || String(v).toUpperCase() === 'TRUE';
+const hasValue = v => v !== '' && v != null;
 const isRunner = u => u.entry === '10km' || u.entry === 'フル';
 const isFull = u => u.entry === 'フル';
 
@@ -71,7 +73,10 @@ function App() {
 
   const deadline = parseDeadline(globalConfig.target_deadline);
   const isTargetExpired = now > deadline;
-  const IS_READ_ONLY = globalConfig.read_only === true || String(globalConfig.read_only).toUpperCase() === 'TRUE';
+  const IS_READ_ONLY = isTrue(globalConfig.read_only);
+  const CHARITY_CLOSED = isTrue(globalConfig.charity_closed);
+  // チャリティ確定後、すでに集計に入っている人の結果は変更不可
+  const resultLocked = !!selectedParticipant && CHARITY_CLOSED && hasValue(selectedParticipant.result) && !isTrue(selectedParticipant.charity_excluded);
   const enteredCount = runners.filter(u => u.target !== '' && u.target != null).length;
 
   // --- HANDLERS ---
@@ -104,6 +109,25 @@ function App() {
             target_deadline: adminTargetDeadline,
             read_only: adminReadOnly,
           });
+          setShowAdminModal(false);
+        } else {
+          alert('保存エラー: ' + result.message);
+        }
+      })
+      .catch(() => alert('通信エラー'));
+  };
+
+  const handleCharityClose = (close) => {
+    if (!adminPin) { alert('ADMIN PASSWORD を入力してください'); return; }
+    const ok = window.confirm(close
+      ? `チャリティを締め切ります（合計 ¥${totalCharitySum.toLocaleString()} で確定）。\nこの後に入力された結果は記録のみになり、寄付の対象外になります。よろしいですか？`
+      : 'チャリティの締切を解除しますか？');
+    if (!ok) return;
+    post({ type: 'config', admin_password: adminPin, charity_closed: close })
+      .then(result => {
+        if (result.status === 'success') {
+          setGlobalConfig(c => ({ ...c, charity_closed: close }));
+          alert(close ? 'チャリティを締め切りました' : '締切を解除しました');
           setShowAdminModal(false);
         } else {
           alert('保存エラー: ' + result.message);
@@ -158,10 +182,14 @@ function App() {
     post(payload)
       .then(result => {
         if (result.status === 'success') {
-          const msg = isTargetExpired
-            ? `${selectedParticipant.name}さんの結果を保存しました`
-            : '目標受け付けました！\n暗証番号を忘れないでね！';
-          const patch = isTargetExpired ? { result: resultTime } : { target: targetTime, has_pin: true };
+          const msg = !isTargetExpired
+            ? '目標受け付けました！\n暗証番号を忘れないでね！'
+            : result.charity_excluded
+              ? 'ナイスラン！おつかれさまでした。\n結果入力ありがとうございます。記録として保存しました。\n\nチャリティイベントはすでに締め切られておりますので、ご寄付の必要はありません。'
+              : `${selectedParticipant.name}さんの結果を保存しました`;
+          const patch = isTargetExpired
+            ? { result: resultTime, ...(result.charity_excluded ? { charity_excluded: true } : {}) }
+            : { target: targetTime, has_pin: true };
           setUsers(prev => prev.map(u => (u.id === id ? { ...u, ...patch } : u)));
           setSelectedParticipant(p => ({ ...p, ...patch }));
           setShowFinalAnswerModal(false);
@@ -211,6 +239,7 @@ function App() {
 
   // チャリティ額 = |(結果 - Dice1 + Dice2) - 目標| × 500円（上限5,000円、リタイアは5,000円）
   const calculateCharity = (u) => {
+    if (isTrue(u.charity_excluded)) return null; // チャリティ締切後に入力＝記録のみ
     if (u.result === RETIRE) return CHARITY_CAP;
     if (u.result === '' || u.result == null || u.target === '' || u.target == null) return null;
     const result = parseFloat(u.result);
@@ -238,7 +267,7 @@ function App() {
   };
 
   const entryBadge = (u) => isFull(u)
-    ? <span className="ml-1 text-[10px] text-yellow-300 border border-yellow-500/60 px-1 rounded">FULL</span>
+    ? <span className="mr-1 text-[10px] text-yellow-300 border border-yellow-500/60 px-1 rounded">FULL</span>
     : null;
 
   const formatDeadline = d => new Intl.DateTimeFormat('ja-JP', {
@@ -331,7 +360,7 @@ function App() {
                       type="checkbox"
                       className="accent-red-500"
                       checked={resultTime === RETIRE}
-                      disabled={IS_READ_ONLY}
+                      disabled={IS_READ_ONLY || resultLocked}
                       onChange={(e) => setResultTime(e.target.checked ? RETIRE : '')}
                     />
                     <span className="text-white text-xs font-bold">途中棄権 (RETIRE)</span>
@@ -344,14 +373,23 @@ function App() {
                       inputMode="numeric"
                       value={resultTime}
                       onChange={(e) => setResultTime(e.target.value)}
-                      disabled={IS_READ_ONLY}
-                      className={`w-full text-4xl font-black text-center p-4 bg-black/50 border border-red-500/30 text-white rounded-xl outline-none focus:border-red-500 font-mono ${IS_READ_ONLY ? 'opacity-50' : ''}`}
+                      disabled={IS_READ_ONLY || resultLocked}
+                      className={`w-full text-4xl font-black text-center p-4 bg-black/50 border border-red-500/30 text-white rounded-xl outline-none focus:border-red-500 font-mono ${IS_READ_ONLY || resultLocked ? 'opacity-50' : ''}`}
                       placeholder="000"
                     />
                     <span className="absolute right-6 top-1/2 -translate-y-1/2 text-red-500/50 font-bold text-xs">MIN</span>
                   </div>
                 ) : (
                   <div className="w-full text-4xl font-black text-center p-4 bg-black/50 border border-gray-500 text-gray-400 rounded-xl font-mono">RETIRED</div>
+                )}
+                {CHARITY_CLOSED && !IS_READ_ONLY && (
+                  <p className="text-xs text-yellow-300 text-center mt-3 leading-relaxed">
+                    {resultLocked
+                      ? 'チャリティ確定済みのため、結果は変更できません'
+                      : isTrue(selectedParticipant.charity_excluded)
+                        ? '記録として保存済みです（チャリティ対象外）'
+                        : 'チャリティは締め切り済みです。結果は記録として保存されます（ご寄付は不要です）'}
+                  </p>
                 )}
               </div>
             )}
@@ -379,7 +417,7 @@ function App() {
               </div>
             )}
 
-            {!IS_READ_ONLY ? (
+            {resultLocked ? null : !IS_READ_ONLY ? (
               <button
                 onClick={handleSaveClick}
                 className={`w-full font-black py-5 px-6 rounded-xl shadow-lg transition-all active:scale-95 text-xl flex items-center justify-center gap-2 italic ${isTargetExpired
@@ -464,7 +502,7 @@ function App() {
             </div>
             {isResult && (
               <div className="bg-gradient-to-r from-yellow-600/20 to-yellow-500/10 border border-yellow-500/30 px-6 py-2 rounded-xl text-center">
-                <p className="text-[10px] text-yellow-500 uppercase tracking-widest font-bold">TOTAL CHARITY</p>
+                <p className="text-[10px] text-yellow-500 uppercase tracking-widest font-bold">TOTAL CHARITY{CHARITY_CLOSED ? ' 🔒 確定' : ''}</p>
                 <p className="text-3xl font-black text-yellow-400 font-mono">¥{totalCharitySum.toLocaleString()}</p>
               </div>
             )}
@@ -478,14 +516,13 @@ function App() {
                 <tr>
                   <th className="px-2 py-4 w-10" onClick={() => handleSort('id')}>No.{sortIcon('id')}</th>
                   <th className="px-2 py-4" onClick={() => handleSort('name')}>Name{sortIcon('name')}</th>
-                  <th className="px-2 py-4 text-center w-12" onClick={() => handleSort('category')}>Team{sortIcon('category')}</th>
                   {!isResult && <th className="px-2 py-4 w-16 text-center" onClick={() => handleSort('average')}>Avg{sortIcon('average')}</th>}
-                  <th className="px-2 py-4 text-center" onClick={() => handleSort('target')}>Target{sortIcon('target')}</th>
+                  <th className="px-1 py-4 text-center" onClick={() => handleSort('target')}>{isResult ? '目標' : 'Target'}{sortIcon('target')}</th>
                   {isResult && (
                     <>
-                      <th className="px-2 py-4 text-center" onClick={() => handleSort('result')}>Result{sortIcon('result')}</th>
-                      <th className="px-2 py-4 text-center text-gray-400">Mix</th>
-                      <th className="px-2 py-4 text-center" onClick={() => handleSort('charity')}>Charity{sortIcon('charity')}</th>
+                      <th className="px-1 py-4 text-center" onClick={() => handleSort('result')}>結果{sortIcon('result')}</th>
+                      <th className="px-1 py-4 text-center text-gray-400">補正</th>
+                      <th className="px-1 py-4 text-center" onClick={() => handleSort('charity')}>寄付{sortIcon('charity')}</th>
                     </>
                   )}
                 </tr>
@@ -499,20 +536,15 @@ function App() {
                   else if (u.result !== '' && u.result != null && isTargetExpired && diceSet) adjustedTime = parseFloat(u.result) - dMinus + dPlus;
                   return (
                     <tr key={u.id} className="hover:bg-white/5 transition-colors cursor-pointer" onClick={() => openDetail(u)}>
-                      <td className="px-2 py-3 font-mono text-blue-500 font-bold">{String(u.id).padStart(2, '0')}</td>
+                      <td className={`pl-2 pr-1 py-3 font-mono font-bold border-l-4 ${u.category === 'k' ? 'border-[#0090DA] text-[#0090DA]' : 'border-[#00D060] text-[#00D060]'}`}>{String(u.id).padStart(2, '0')}</td>
                       <td className="px-2 py-3">
-                        <div className="font-bold text-white text-sm whitespace-nowrap">{u.name}{entryBadge(u)}</div>
-                        <div className="text-[10px] text-gray-500 truncate max-w-[9rem]">{u.team}</div>
-                      </td>
-                      <td className="px-2 py-3 text-center">
-                        {u.category === 'k'
-                          ? <span className="px-2 py-1 rounded text-[9px] font-black bg-[#0090DA] text-white">K</span>
-                          : <span className="px-2 py-1 rounded text-[9px] font-black bg-[#00D060] text-[#002010]">P</span>}
+                        <div className="font-black text-white text-lg leading-tight whitespace-nowrap">{u.name}</div>
+                        <div className="text-xs text-gray-400 truncate max-w-[8.5rem] mt-0.5">{entryBadge(u)}{u.team}</div>
                       </td>
                       {!isResult && (
                         <td className="px-2 py-3 text-center font-mono text-gray-400">{u.average ? u.average.toFixed(1) : '-'}</td>
                       )}
-                      <td className="px-2 py-3 text-center font-bold text-[#0090DA] text-xl font-mono">
+                      <td className={`px-1 py-3 text-center font-bold text-[#0090DA] font-mono ${isResult ? 'text-lg' : 'text-xl'}`}>
                         <div className="flex items-center justify-center gap-2">
                           {u.target !== '' && u.target != null ? u.target : '-'}
                           {!isResult && icon && <span className="scale-125">{icon}</span>}
@@ -520,12 +552,14 @@ function App() {
                       </td>
                       {isResult && (
                         <>
-                          <td className="px-2 py-3 text-center font-mono text-xl text-white font-black">{u.result !== '' && u.result != null ? (u.result === RETIRE ? 'DNF' : u.result) : '-'}</td>
-                          <td className="px-2 py-3 text-center font-mono text-lg text-gray-400">{adjustedTime}</td>
-                          <td className="px-2 py-3 text-center">
+                          <td className="px-1 py-3 text-center font-mono text-lg text-white font-black">{u.result !== '' && u.result != null ? (u.result === RETIRE ? 'DNF' : u.result) : '-'}</td>
+                          <td className="px-1 py-3 text-center font-mono text-base text-gray-400">{adjustedTime}</td>
+                          <td className="px-1 pr-2 py-3 text-center">
                             {charity !== null
-                              ? <span className="text-yellow-400 font-bold font-mono text-sm">¥{charity.toLocaleString()}</span>
-                              : <span className="text-gray-600">-</span>}
+                              ? <span className="text-yellow-400 font-bold font-mono text-sm whitespace-nowrap">¥{charity.toLocaleString()}</span>
+                              : isTrue(u.charity_excluded)
+                                ? <span className="text-[10px] text-gray-400 border border-gray-600 rounded px-1 whitespace-nowrap">記録のみ</span>
+                                : <span className="text-gray-600">-</span>}
                           </td>
                         </>
                       )}
@@ -568,7 +602,10 @@ function App() {
         ) : (
           <div className="mx-4 mt-6 bg-[#0B1E38]/80 border border-white/10 p-3 rounded-xl text-center">
             {isTargetExpired ? (
-              <p className="text-sm font-bold text-red-400">🏁 結果入力受付中！走り終わったら自分の名前を選んで入力してください</p>
+              <p className="text-sm font-bold text-red-400">
+                🏁 結果入力受付中！走り終わったら自分の名前を選んで入力してください
+                {CHARITY_CLOSED && <span className="block text-xs text-yellow-300 mt-1">チャリティは締め切りました（これからの入力は記録として保存されます）</span>}
+              </p>
             ) : (
               <p className="text-sm font-bold text-white">
                 目標タイム入力締切：<span className="text-yellow-400 font-mono">{formatDeadline(deadline)}</span>
@@ -609,7 +646,7 @@ function App() {
             <div className="bg-gradient-to-r from-yellow-600/30 via-yellow-500/20 to-yellow-600/30 border border-yellow-500/50 p-4 rounded-2xl text-center shadow-[0_0_40px_rgba(234,179,8,0.2)]">
               <p className="text-yellow-500 text-xs uppercase tracking-[0.3em] font-bold mb-1">TOTAL CHARITY</p>
               <p className="text-5xl md:text-6xl font-black text-yellow-400 font-mono tracking-tighter drop-shadow-[0_0_10px_rgba(250,204,21,0.5)]">¥{totalCharitySum.toLocaleString()}</p>
-              <p className="text-[10px] text-yellow-500/70 mt-2 uppercase tracking-widest">CURRENT POOL</p>
+              <p className="text-[10px] text-yellow-500/70 mt-2 uppercase tracking-widest">{CHARITY_CLOSED ? '🔒 FINAL — ご協力ありがとうございました！' : 'CURRENT POOL'}</p>
             </div>
           </div>
         )}
@@ -688,6 +725,14 @@ function App() {
               <div className="pt-4 border-t border-gray-700">
                 <label className="text-xs text-gray-400 block mb-1">ADMIN PASSWORD</label>
                 <input type="password" value={adminPin} onChange={(e) => setAdminPin(e.target.value)} className="w-full bg-black/30 border border-gray-600 rounded p-2 text-white text-center" />
+              </div>
+              <div className="pt-4 border-t border-gray-700">
+                <p className="text-xs text-gray-400 mb-2">CHARITY（慰労会で確定）— 現在 ¥{totalCharitySum.toLocaleString()}</p>
+                {CHARITY_CLOSED ? (
+                  <button onClick={() => handleCharityClose(false)} className="w-full py-3 bg-gray-700 rounded text-gray-200 text-sm font-bold">🔓 チャリティ締切を解除</button>
+                ) : (
+                  <button onClick={() => handleCharityClose(true)} className="w-full py-3 bg-yellow-500 rounded text-black text-base font-black">🔒 チャリティを締め切る（確定）</button>
+                )}
               </div>
               <div className="flex gap-2 pt-2">
                 <button onClick={() => setShowAdminModal(false)} className="flex-1 py-2 bg-gray-700 rounded text-gray-300 text-sm">CANCEL</button>

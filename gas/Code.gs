@@ -10,6 +10,7 @@
 //    ・4桁の数字の見出し（2019 など）は自動で「過去タイム」として扱う
 //    ・category: k=コマツ / m=協力企業
 //    ・entry: 10km / フル（それ以外＝不参加などは一覧に出ない）
+//    ・charity_excluded: チャリティ締切後に結果を入れた人は TRUE（記録のみ・寄付なし）
 //
 //  ■ セキュリティ
 //    暗証番号(pin)と管理者パスワードは画面側に送らず、ここで照合する。
@@ -21,9 +22,9 @@ const MASTER_PIN = '5555';     // 本人が暗証番号を忘れたとき用（�
 
 const DATA_SHEET = 'data' + YEAR;
 const CONFIG_SHEET = 'config' + YEAR;
-const CONFIG_KEYS = ['dice_minus', 'dice_plus', 'target_deadline', 'read_only'];
+const CONFIG_KEYS = ['dice_minus', 'dice_plus', 'target_deadline', 'charity_closed', 'read_only'];
 // 画面に送る列（これ以外の列＝年齢・よみ・メモ書きなどはシートに置いても外に出ない）
-const PUBLIC_KEYS = ['id', 'name', 'category', 'team', 'entry', 'memo', 'target', 'result'];
+const PUBLIC_KEYS = ['id', 'name', 'category', 'team', 'entry', 'memo', 'target', 'result', 'charity_excluded'];
 
 function doGet() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -84,12 +85,22 @@ function doPost(e) {
       if (!savedPin) sheet.getRange(rowNo, col('pin')).setNumberFormat('@').setValue(pin);
     }
 
+    let excluded = false;
     if (p.result !== undefined) {
       if (!isDeadlinePassed_(config)) return error_('結果はスタート後に入力できます');
+      // チャリティ締切後：まだ結果のない人は「記録のみ」で受け付け、集計済みの人は変更不可
+      if (isTrue_(config.charity_closed)) {
+        if (col('charity_excluded') === 0) return error_('charity_excluded 列がありません');
+        const savedResult = String(rows[idx][col('result') - 1]).trim();
+        const wasExcluded = isTrue_(rows[idx][col('charity_excluded') - 1]);
+        if (savedResult !== '' && !wasExcluded) return error_('チャリティ確定後のため、結果は変更できません。幹事にご連絡ください');
+        excluded = true;
+        sheet.getRange(rowNo, col('charity_excluded')).setValue(true);
+      }
       sheet.getRange(rowNo, col('result')).setValue(p.result);
     }
 
-    return json_({ status: 'success', id: p.id });
+    return json_({ status: 'success', id: p.id, charity_excluded: excluded });
   } catch (err) {
     return error_(String(err));
   } finally {
