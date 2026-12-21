@@ -79,6 +79,9 @@ function App() {
   // チャリティ確定後、すでに集計に入っている人の結果は変更不可
   const resultLocked = !!selectedParticipant && CHARITY_CLOSED && hasValue(selectedParticipant.result) && !isTrue(selectedParticipant.charity_excluded);
   const enteredCount = runners.filter(u => u.target !== '' && u.target != null).length;
+  // 未入力者が10名を切ったら、トップ画面に名前を出す
+  const NOT_ENTERED_SHOW_UNDER = 10;
+  const notEntered = runners.filter(u => u.target === '' || u.target == null);
 
   // --- HANDLERS ---
 
@@ -625,6 +628,26 @@ function App() {
                 目標タイム入力締切：<span className="text-yellow-400 font-mono">{formatDeadline(deadline)}</span>
                 <span className="block text-xs text-gray-400 mt-1">入力済み {enteredCount} / {runners.length} 名</span>
               </p>
+            )}
+            {!isTargetExpired && notEntered.length > 0 && notEntered.length < NOT_ENTERED_SHOW_UNDER && (
+              <div className="mt-3 pt-3 border-t border-white/10">
+                <p className="text-xs font-bold text-yellow-300 mb-2">⏰ まだ目標が未入力の方（あと {notEntered.length} 名）</p>
+                <div className="flex flex-wrap justify-center gap-2">
+                  {notEntered.map(u => (
+                    <button
+                      key={u.id}
+                      onClick={() => openDetail(u)}
+                      className={`text-sm font-bold text-white px-3 py-1 rounded-full border bg-white/5 hover:bg-white/10 ${u.category === 'k' ? 'border-[#0090DA]/70' : 'border-[#00D060]/70'}`}
+                    >
+                      {u.name}
+                    </button>
+                  ))}
+                </div>
+                <p className="text-[10px] text-gray-500 mt-2">名前をタップすると入力画面が開きます</p>
+              </div>
+            )}
+            {!isTargetExpired && runners.length > 0 && notEntered.length === 0 && (
+              <p className="mt-2 text-xs font-bold text-green-400">🎉 全員の目標がそろいました！</p>
             )}
           </div>
         )}
