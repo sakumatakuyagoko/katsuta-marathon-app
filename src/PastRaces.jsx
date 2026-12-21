@@ -1,5 +1,5 @@
-import React from 'react';
-import { PAST_RACES } from './pastRaces';
+import React, { useState } from 'react';
+import { PAST_RACES, teamOfYear } from './pastRaces';
 import { weatherOf, dirOf } from './weatherUtil';
 
 const WEEK = ['日', '月', '火', '水', '木', '金', '土'];
@@ -8,10 +8,12 @@ const fmtDate = d => {
   return `${y}.${m}.${day}（${WEEK[new Date(y, m - 1, day).getDay()]}）`;
 };
 
-export default function PastRaces({ onBack }) {
+export default function PastRaces({ users = [], onBack, onSelect }) {
+  const [openYear, setOpenYear] = useState(null);
+  const teams = Object.fromEntries(PAST_RACES.map(r => [r.year, (users.length && teamOfYear(users, r.year)) || r.team]));
   const coldest = Math.min(...PAST_RACES.map(r => r.weather.temp));
   const windiest = Math.max(...PAST_RACES.map(r => r.weather.wind));
-  const fastestAvg = Math.min(...PAST_RACES.map(r => r.team.avg));
+  const fastestAvg = Math.min(...PAST_RACES.map(r => teams[r.year].avg));
 
   return (
     <div className="min-h-screen bg-[#001026] text-white p-3 md:p-6 font-sans">
@@ -28,7 +30,8 @@ export default function PastRaces({ onBack }) {
           {PAST_RACES.map((r) => {
             const w = r.weather;
             const { icon, label } = weatherOf(w.code);
-            const s = r.team;
+            const s = teams[r.year];
+            const open = openYear === r.year && s.finishers;
             return (
               <div key={r.year} className="bg-[#0B1E38] border border-white/10 rounded-2xl p-4">
                 <div className="flex items-baseline justify-between">
@@ -49,33 +52,62 @@ export default function PastRaces({ onBack }) {
                   </span>
                 </div>
 
-                <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
-                  <div className="bg-black/20 rounded-lg p-2">
+                <div className="mt-3 grid grid-cols-5 gap-2">
+                  <div className="col-span-2 bg-black/20 rounded-lg p-2 text-[11px]">
                     <p className="text-gray-400 mb-1">10km 男子</p>
-                    {r.men10k ? (
-                      <p className="font-bold">
-                        {r.men10k.starters != null && <>出走 <span className="font-mono text-sm">{r.men10k.starters.toLocaleString()}</span>名 </>}
-                        {r.men10k.finishers != null && <>完走 <span className="font-mono text-sm">{r.men10k.finishers.toLocaleString()}</span>名</>}
-                        {r.men10k.starters == null && r.men10k.finishers == null && r.men10k.entrants != null && <>申込 <span className="font-mono text-sm">{r.men10k.entrants.toLocaleString()}</span>名</>}
-                      </p>
-                    ) : r.total10k ? (
-                      <p className="font-bold">
-                        <span className="text-gray-400 font-normal">（男女計）</span>
-                        出走 <span className="font-mono text-sm">{r.total10k.starters.toLocaleString()}</span>名
-                      </p>
+                    {r.men10k?.finishers != null ? (
+                      <p className="font-bold">完走 <span className="font-mono text-sm">{r.men10k.finishers.toLocaleString()}</span>名</p>
                     ) : <p className="text-gray-500">—</p>}
                     {r.source && <a href={r.source} target="_blank" rel="noopener noreferrer" className="text-[10px] text-[#34B6F3] underline">RUNNET記録</a>}
                   </div>
-                  <div className="bg-black/20 rounded-lg p-2">
-                    <p className="text-gray-400 mb-1">わがチーム（10km）</p>
-                    {s ? (
-                      <p className="font-bold leading-relaxed">
-                        完走{s.count}名{s.retired ? <span className="text-gray-400 font-normal">（ﾘﾀｲｱ{s.retired}）</span> : null} ・ 平均 <span className={`font-mono text-sm ${s.avg === fastestAvg ? 'text-yellow-300' : ''}`}>{s.avg}</span>分
-                        <span className="block text-gray-300 font-normal">最速 <span className="font-mono font-bold text-white">{s.best}</span>分 {s.bestNames.join('・')}</span>
-                      </p>
-                    ) : <p className="text-gray-500">—</p>}
-                  </div>
+                  <button
+                    onClick={() => s.finishers && setOpenYear(open ? null : r.year)}
+                    className={`col-span-3 text-left rounded-lg p-2.5 border transition-colors ${open ? 'bg-[#0090DA]/20 border-[#0090DA]' : 'bg-[#0090DA]/10 border-[#0090DA]/40 hover:bg-[#0090DA]/20'}`}
+                  >
+                    <p className="text-xs text-[#34B6F3] font-bold mb-1 flex justify-between">
+                      <span>わがチーム（10km）</span>
+                      {s.finishers && <span>{open ? '▲ 閉じる' : '▼ 一覧'}</span>}
+                    </p>
+                    <p className="font-black text-base leading-snug">
+                      完走 <span className="font-mono text-xl">{s.count}</span>名
+                      {s.retired ? <span className="text-xs text-gray-400 font-normal">（ﾘﾀｲｱ{s.retired}）</span> : null}
+                    </p>
+                    <p className="font-black text-base leading-snug">
+                      平均 <span className={`font-mono text-xl ${s.avg === fastestAvg ? 'text-yellow-300' : ''}`}>{s.avg}</span>分
+                    </p>
+                    <p className="text-sm text-gray-200 mt-1 leading-snug">
+                      🏅 最速 <span className="font-mono font-black text-white text-lg">{s.best}</span>分 <span className="font-bold">{s.bestNames.join('・')}</span>
+                    </p>
+                  </button>
                 </div>
+
+                {open && (
+                  <ol className="mt-3 bg-black/30 rounded-xl divide-y divide-white/5">
+                    {s.finishers.map((f) => {
+                      const rank = s.finishers.findIndex(g => g.time === f.time) + 1;
+                      return (
+                        <li key={f.user.id}>
+                          <button onClick={() => onSelect?.(f.user)} className="w-full flex items-center gap-3 px-3 py-2.5 text-left hover:bg-white/5">
+                            <span className={`w-7 text-right font-mono font-black ${rank <= 3 ? 'text-yellow-300' : 'text-gray-500'}`}>{rank}</span>
+                            <span className={`w-1 self-stretch rounded ${f.user.category === 'k' ? 'bg-[#0090DA]' : 'bg-[#00D060]'}`}></span>
+                            <span className="flex-1 font-black text-lg leading-tight">{f.user.name}</span>
+                            <span className="font-mono font-black text-lg">{f.time}<span className="text-xs text-gray-400 ml-0.5">分</span></span>
+                          </button>
+                        </li>
+                      );
+                    })}
+                    {s.retiredList.map(f => (
+                      <li key={f.user.id}>
+                        <button onClick={() => onSelect?.(f.user)} className="w-full flex items-center gap-3 px-3 py-2.5 text-left hover:bg-white/5">
+                          <span className="w-7 text-right font-mono text-gray-500">-</span>
+                          <span className={`w-1 self-stretch rounded ${f.user.category === 'k' ? 'bg-[#0090DA]' : 'bg-[#00D060]'}`}></span>
+                          <span className="flex-1 font-black text-lg leading-tight text-gray-300">{f.user.name}</span>
+                          <span className="font-mono text-sm text-gray-400">DNF</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ol>
+                )}
               </div>
             );
           })}
@@ -88,7 +120,7 @@ export default function PastRaces({ onBack }) {
         <p className="text-[10px] text-gray-500 mt-4 leading-relaxed">
           ※天候は気象再解析データ（Open-Meteo）による会場付近・11時頃の推計値で、気象台の公式観測値ではありません。<br />
           ※10km男子は完走者数（RUNNET大会記録、高校の部を含む）。
-          <br />※わがチームの成績は10km完走者で集計（2023〜2025年は慰労会ボード、2026年は昨年アプリ、2019・2020年は第73回出走表の出走履歴より。2019・2020年は当時の全員分ではない可能性があります）。
+          <br />※わがチームは10km完走者で集計（アプリに登録された今年・過去の参加者の記録より。2019・2020年は当時の全員分ではない可能性があります）。わがチームの枠をタップすると成績順の一覧が開きます。
         </p>
       </div>
     </div>

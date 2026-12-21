@@ -511,7 +511,14 @@ function App() {
   );
 
   if (view === 'PAST') {
-    return <PastRaces onBack={() => { setView('TOP'); window.scrollTo(0, 0); }} />;
+    return (
+      <>
+        <PastRaces users={users} onSelect={openDetail} onBack={() => { setView('TOP'); window.scrollTo(0, 0); }} />
+        {detailModal}
+        {confirmModal}
+        {successModal}
+      </>
+    );
   }
 
   if (view === 'ENTHUSIASM' || view === 'RESULT') {

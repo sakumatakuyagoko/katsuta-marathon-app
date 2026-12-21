@@ -41,3 +41,28 @@ export const PAST_RACES = [
     source: 'https://result.one.runnet.jp/races/203093/race-top',
   },
 ];
+
+// アプリのデータ（今年の参加者＋過去の参加者）から、その年の「わがチーム」10km成績を集計
+const isFullRunner = u => {
+  const nums = Object.values(u.history || {}).filter(v => v !== '' && v != null).map(Number).filter(n => !isNaN(n));
+  return nums.length > 0 && nums.every(n => n >= 150);
+};
+export function teamOfYear(users, year) {
+  const finishers = [];
+  const retired = [];
+  users.forEach(u => {
+    const v = u.history?.[year];
+    const n = Number(v);
+    if (v !== '' && v != null && !isNaN(n) && n < 150) finishers.push({ user: u, time: n });
+    else if (v === 'リタイア' && !isFullRunner(u)) retired.push({ user: u });
+  });
+  if (finishers.length === 0) return null;
+  finishers.sort((a, b) => a.time - b.time);
+  const avg = Math.round((finishers.reduce((s, f) => s + f.time, 0) / finishers.length) * 10) / 10;
+  const best = finishers[0].time;
+  return {
+    count: finishers.length, avg, best, retired: retired.length,
+    bestNames: finishers.filter(f => f.time === best).map(f => f.user.name),
+    finishers, retiredList: retired,
+  };
+}
