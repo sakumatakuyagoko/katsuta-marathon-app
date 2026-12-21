@@ -7,7 +7,7 @@ import { weatherOf, dirOf } from './weatherUtil';
 const LAT = 36.40, LON = 140.53; // ひたちなか市 石川運動ひろば付近
 const HOUR = '11:00';            // スタート前後の時間帯
 
-export default function Weather({ raceDate }) {
+export default function Weather({ raceDate, className = '' }) {
   const override = new URLSearchParams(window.location.search).get('wxdate');
   const date = override || raceDate;
   const [state, setState] = useState({ status: 'loading' });
@@ -46,23 +46,21 @@ export default function Weather({ raceDate }) {
   if (state.status === 'loading' || state.status === 'error') return null;
 
   return (
-    <div className="mx-4 mt-4 bg-black/20 border border-white/10 rounded-xl px-4 py-2 text-xs text-gray-300">
+    <div className={`bg-black/20 border border-white/10 rounded-xl px-3 py-2 text-xs text-gray-300 flex items-center justify-center ${className}`}>
       {state.status === 'notyet' ? (
-        <p>🌤️ {m}/{dd} 勝田の天気予報は <span className="text-white font-bold">{fromLabel}頃</span> から表示されます</p>
+        <p className="whitespace-nowrap">🌤️ {m}/{dd}の天気予報は<span className="text-white font-bold">{fromLabel}頃</span>から表示</p>
       ) : (() => {
         const { icon, label } = weatherOf(state.code);
         return (
-          <div className="flex items-center justify-center gap-3 flex-wrap">
-            <span className="text-gray-400">{m}/{dd} 勝田 {HOUR}頃</span>
-            <span className="text-white font-bold text-sm"><span className="text-lg mr-1">{icon}</span>{label}</span>
-            <span className="text-white font-bold font-mono text-sm">{Math.round(state.temp)}℃</span>
-            <span className="text-gray-400 font-mono">({Math.round(state.min)}〜{Math.round(state.max)}℃)</span>
-            <span className="text-white font-bold flex items-center gap-1">
+          <div className="flex items-center justify-center gap-x-1.5 flex-wrap whitespace-nowrap text-[11px]">
+            <span className="text-white font-bold"><span className="text-base mr-0.5">{icon}</span>{label}</span>
+            <span className="text-white font-bold font-mono">{Math.round(state.temp)}℃</span>
+            <span className="text-white font-bold flex items-center gap-0.5">
               {/* 矢印は風が吹いていく向き */}
               <span className="inline-block" style={{ transform: `rotate(${state.dir + 180}deg)` }}>↑</span>
-              {dirOf(state.dir)}の風 <span className="font-mono">{state.wind.toFixed(1)}m/s</span>
+              {dirOf(state.dir)} <span className="font-mono">{state.wind.toFixed(1)}m/s</span>
             </span>
-            {state.pop != null && <span className="text-gray-400">☔ {state.pop}%</span>}
+            {state.pop != null && <span className="text-gray-400">☔{state.pop}%</span>}
           </div>
         );
       })()}

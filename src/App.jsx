@@ -641,7 +641,7 @@ function App() {
     <div className="min-h-screen bg-[#001026] flex flex-col items-center py-12 px-4 font-sans text-white overflow-y-auto">
       {IS_MOCK && <div className="fixed top-0 inset-x-0 bg-yellow-500 text-black text-xs font-bold text-center py-1 z-[200]">テストモード（データはこの端末内だけに保存されます）</div>}
 
-      <header className="mb-6 w-full max-w-lg text-center relative">
+      <header className="mb-4 w-full max-w-lg text-center relative">
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-32 bg-blue-500/20 blur-[100px] rounded-full -z-10"></div>
         <p className="text-xs font-bold text-gray-400 tracking-[0.3em] mb-2">第{EDITION}回 勝田全国マラソン ・ {YEAR}.1.31 SUN</p>
         <h1 className="text-4xl md:text-5xl font-black tracking-tight leading-none mb-2 italic">
@@ -654,15 +654,20 @@ function App() {
           </div>
         </div>
 
-        {!IS_READ_ONLY && <Weather raceDate="2027-01-31" />}
+        <div className="mx-4 mt-3 flex items-stretch gap-2">
+          {IS_READ_ONLY ? <div className="flex-1" /> : <Weather raceDate="2027-01-31" className="flex-1 min-w-0" />}
+          <button onClick={() => setShowRulesModal(true)} className="shrink-0 text-[10px] leading-tight font-bold text-blue-300 border border-blue-300/30 px-2 py-1 rounded-xl hover:bg-blue-300/10 transition-colors whitespace-nowrap flex items-center gap-1">
+            <span className="text-sm">ℹ️</span><span className="text-left">使い方<br />ルール</span>
+          </button>
+        </div>
 
         {IS_READ_ONLY ? (
-          <div className="mx-4 mt-6 bg-[#0B1E38]/80 backdrop-blur border border-blue-500/30 p-4 rounded-xl text-center shadow-[0_0_20px_rgba(0,144,218,0.2)]">
+          <div className="mx-4 mt-3 bg-[#0B1E38]/80 backdrop-blur border border-blue-500/30 p-4 rounded-xl text-center shadow-[0_0_20px_rgba(0,144,218,0.2)]">
             <p className="text-[#0090DA] text-sm md:text-base font-bold mb-1">Thank you for the great race!</p>
             <p className="text-white font-bold text-sm md:text-base leading-relaxed">{YEAR}年大会は終了しました。<br />また来年お会いしましょう！</p>
           </div>
         ) : (
-          <div className="mx-4 mt-6 bg-[#0B1E38]/80 border border-white/10 p-3 rounded-xl text-center">
+          <div className="mx-4 mt-3 bg-[#0B1E38]/80 border border-white/10 p-3 rounded-xl text-center">
             {isTargetExpired ? (
               <p className="text-sm font-bold text-red-400">
                 🏁 結果入力受付中！走り終わったら自分の名前を選んで入力してください
@@ -697,11 +702,6 @@ function App() {
           </div>
         )}
 
-        <div className="flex justify-end mx-4 mt-2">
-          <button onClick={() => setShowRulesModal(true)} className="text-[10px] text-blue-300 border border-blue-300/30 px-3 py-1 rounded-full hover:bg-blue-300/10 transition-colors whitespace-nowrap flex items-center gap-1">
-            <span className="text-base">ℹ️</span> 使い方・ルール
-          </button>
-        </div>
 
         {isTargetExpired && (
           <div className="mt-6 mx-2 flex justify-center items-stretch gap-2 md:gap-4">
