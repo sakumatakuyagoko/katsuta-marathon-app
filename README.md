@@ -1,16 +1,42 @@
-# React + Vite
+# 君よ、勝田の風になれ！（勝田マラソン 目標タイム＆チャリティ アプリ）
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+勝田全国マラソンの参加者が事前に目標タイムを入力し、出走後に結果を入力すると、
+サイコロ補正後の差分からチャリティ額（1分500円・上限5,000円・リタイア5,000円）を自動計算するアプリです。
 
-Currently, two official plugins are available:
+- 画面：React + Vite + Tailwind（このリポジトリ）
+- データ：Googleスプレッドシート「FY25勝田マラソン コマツ＋協力企業様」
+  - `data2027`：参加者名簿・過去タイム・目標・結果・暗証番号
+  - `config2027`：サイコロの目・目標入力の締切・大会終了フラグ
+- サーバー：Google Apps Script（`gas/Code.gs`）
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## 毎年の更新手順
 
-## React Compiler
+1. スプレッドシートに `data{年}` / `config{年}` タブを作る（前年のタブはそのまま残す）
+2. `gas/Code.gs` の `YEAR` と `ADMIN_PASSWORD` を変える
+3. Apps Script を再デプロイする（下記）
+4. `src/roster2027.js` の `HISTORY_YEARS`、`src/App.jsx` の `YEAR` / `EDITION` と `src/api.js` の `DEFAULT_DEADLINE` を更新する
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Apps Script の再デプロイ（URL を変えずに更新する方法）
 
-## Expanding the ESLint configuration
+1. スプレッドシートを開く →「拡張機能」→「Apps Script」
+2. `コード.gs` の中身を全部消し、`gas/Code.gs` の内容を貼り付けて保存
+3. 「デプロイ」→「デプロイを管理」→ 既存のデプロイの ✏️（編集）
+4. 「バージョン」を **新バージョン** にして「デプロイ」
+   （実行ユーザー：自分／アクセスできるユーザー：全員 のまま）
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## 管理者メニュー（画面右下の ⚙️）
+
+- パスワード：`gas/Code.gs` の `ADMIN_PASSWORD`
+- サイコロ1（引く）・サイコロ2（足す）の入力
+- 目標入力締切（日本時間）。締切を過ぎると自動で「結果入力モード」に切り替わる
+- 「大会終了」にチェックで閲覧専用モード
+- 本人が暗証番号を忘れたときは `MASTER_PIN` で変更可能
+
+## 動作確認（スプレッドシートを使わないテストモード）
+
+```bash
+npm install
+npm run dev
+```
+
+ブラウザで `http://localhost:5173/?mock` を開くと、データを端末内だけに保存するテストモードで動く。
