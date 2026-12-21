@@ -1,21 +1,11 @@
 import React, { useEffect, useState } from 'react';
+import { weatherOf, dirOf } from './weatherUtil';
 
 // 大会当日の天気予報（Open-Meteo：無料・APIキー不要）
 // 予報は約16日先までしか出ないので、それより前は「○/○頃から表示」と案内する。
 // 動作確認用: URL に ?wxdate=2026-12-28 を付けると、その日の予報で表示できる。
 const LAT = 36.40, LON = 140.53; // ひたちなか市 石川運動ひろば付近
 const HOUR = '11:00';            // スタート前後の時間帯
-
-const WMO = [
-  [[0], '☀️', '快晴'], [[1], '🌤️', '晴れ'], [[2], '⛅', '晴れ時々曇り'], [[3], '☁️', '曇り'],
-  [[45, 48], '🌫️', '霧'], [[51, 53, 55, 56, 57], '🌦️', '霧雨'], [[61, 63, 65, 66, 67], '🌧️', '雨'],
-  [[71, 73, 75, 77], '🌨️', '雪'], [[80, 81, 82], '🌦️', 'にわか雨'], [[85, 86], '🌨️', 'にわか雪'],
-  [[95, 96, 99], '⛈️', '雷雨'],
-];
-const DIRS = ['北', '北北東', '北東', '東北東', '東', '東南東', '南東', '南南東', '南', '南南西', '南西', '西南西', '西', '西北西', '北西', '北北西'];
-
-const weatherOf = code => WMO.find(([codes]) => codes.includes(code)) || [[], '🌡️', '—'];
-const dirOf = deg => DIRS[Math.round(deg / 22.5) % 16];
 
 export default function Weather({ raceDate }) {
   const override = new URLSearchParams(window.location.search).get('wxdate');
@@ -60,7 +50,7 @@ export default function Weather({ raceDate }) {
       {state.status === 'notyet' ? (
         <p>🌤️ {m}/{dd} 勝田の天気予報は <span className="text-white font-bold">{fromLabel}頃</span> から表示されます</p>
       ) : (() => {
-        const [, icon, label] = weatherOf(state.code);
+        const { icon, label } = weatherOf(state.code);
         return (
           <div className="flex items-center justify-center gap-3 flex-wrap">
             <span className="text-gray-400">{m}/{dd} 勝田 {HOUR}頃</span>

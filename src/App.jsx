@@ -3,6 +3,7 @@ import { fetchAll, post, parseDeadline, DEFAULT_DEADLINE, IS_MOCK } from './api'
 import { HISTORY_YEARS } from './roster2027';
 import HistoryChart from './HistoryChart';
 import Weather from './Weather';
+import PastRaces from './PastRaces';
 
 const YEAR = 2027;
 const EDITION = 74; // 第74回 勝田全国マラソン
@@ -499,6 +500,10 @@ function App() {
     </div>
   );
 
+  if (view === 'PAST') {
+    return <PastRaces onBack={() => { setView('TOP'); window.scrollTo(0, 0); }} />;
+  }
+
   if (view === 'ENTHUSIASM' || view === 'RESULT') {
     const isResult = view === 'RESULT';
     return (
@@ -731,6 +736,10 @@ function App() {
           <span className="absolute bottom-4 right-4 text-black/10 text-4xl">🏆</span>
         </button>
       </div>
+
+      <button onClick={() => { setView('PAST'); window.scrollTo(0, 0); }} className="w-full max-w-lg mb-8 py-3 rounded-xl border border-[#34B6F3]/40 bg-[#0B1E38] text-[#34B6F3] font-bold text-sm hover:bg-[#12294a] transition-colors">
+        📜 過去の大会をふりかえる <span className="text-gray-400 font-normal text-xs">（天気・出走者数・わがチーム）</span>
+      </button>
 
       {detailModal}
       {confirmModal}
